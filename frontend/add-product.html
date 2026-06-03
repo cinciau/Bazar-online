@@ -164,7 +164,6 @@
   <a class="nav-item" data-label="Beranda" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></a>
   <a class="nav-item" data-label="Keranjang" href="cart.html"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></a>
   <a class="nav-item" data-label="Pesanan" href="orders.html"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg></a>
-  <a class="nav-item" data-label="Pesan" href="messages.html"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span class="dot"></span></a>
   <div class="spacer"></div>
   <a class="nav-item add-btn active" data-label="Jual Produk" href="add-product.html"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
   <a class="nav-item" data-label="Pengaturan" href="settings.html" style="margin-top:6px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></a>
@@ -302,11 +301,11 @@
         <div class="field">
           <label>Metode Pembayaran yang Diterima</label>
           <div class="cat-chips" style="flex-wrap:wrap;">
-            <div class="cat-chip on" onclick="this.classList.toggle('on')">🤝 COD</div>
-            <div class="cat-chip" onclick="this.classList.toggle('on')">🏦 BRI</div>
-            <div class="cat-chip" onclick="this.classList.toggle('on')">🏦 BCA</div>
-            <div class="cat-chip" onclick="this.classList.toggle('on')">💙 DANA</div>
-            <div class="cat-chip" onclick="this.classList.toggle('on')">💚 GoPay</div>
+            <div class="cat-chip payment-chip on" onclick="this.classList.toggle('on')" data-method="COD">🤝 COD</div>
+            <div class="cat-chip payment-chip" onclick="this.classList.toggle('on')" data-method="BRI">🏦 BRI</div>
+            <div class="cat-chip payment-chip" onclick="this.classList.toggle('on')" data-method="BCA">🏦 BCA</div>
+            <div class="cat-chip payment-chip" onclick="this.classList.toggle('on')" data-method="DANA">💙 DANA</div>
+            <div class="cat-chip payment-chip" onclick="this.classList.toggle('on')" data-method="GoPay">💚 GoPay</div>
           </div>
         </div>
       </div>
@@ -364,116 +363,8 @@
 
 <div id="toast"></div>
 
-<script>
-  let katerpilih = '';
-
-  function pilihKat(el, kat) {
-    document.querySelectorAll('.cat-chip').forEach(c => {
-      if (['makanan','minuman','jajanan','kue','lainnya'].includes(c.getAttribute('onclick')?.match(/'(\w+)'/)?.[1])) c.classList.remove('on');
-    });
-    el.classList.add('on');
-    katerpilih = kat;
-  }
-
-  function pilihAvail(el, val) {
-    document.querySelectorAll('.avail-opt').forEach(a => a.classList.remove('on'));
-    el.classList.add('on');
-    el.querySelector('input').checked = true;
-  }
-
-  function uploadFoto(e, idx) {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.size > 5*1024*1024) { toast('⚠️ Foto maks 5MB ya!'); return; }
-    const url = URL.createObjectURL(file);
-    const slot = document.getElementById('slot-'+idx);
-    slot.classList.add('has-img');
-    // hapus konten lama kecuali input
-    Array.from(slot.children).forEach(c => { if (c.tagName !== 'INPUT') c.remove(); });
-    const img = document.createElement('img');
-    img.src = url; img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';
-    slot.appendChild(img);
-    if (idx === 0) {
-      const lbl = document.createElement('span');
-      lbl.className = 'photo-main-label'; lbl.textContent = 'Utama';
-      slot.appendChild(lbl);
-      // update preview
-      const pr = document.getElementById('prevImgReal');
-      pr.src = url; pr.style.display = 'block';
-      document.getElementById('prevImg').style.fontSize = '0';
-    }
-    const rm = document.createElement('div');
-    rm.className = 'remove'; rm.textContent = '×';
-    rm.onclick = (ev) => { ev.stopPropagation(); hapusFoto(idx); };
-    slot.appendChild(rm);
-  }
-
-  function hapusFoto(idx) {
-    const slot = document.getElementById('slot-'+idx);
-    slot.classList.remove('has-img');
-    Array.from(slot.children).forEach(c => { if (c.tagName !== 'INPUT') c.remove(); });
-    const icons = [
-      '<svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--gray-400)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
-      '<svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--gray-400)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    ];
-    slot.insertAdjacentHTML('beforeend', idx === 0 ? icons[0] : icons[1]);
-    const lbl = document.createElement('span');
-    lbl.className = 'slot-num'; lbl.textContent = idx === 0 ? 'Foto Utama' : 'Foto '+(idx+1);
-    slot.appendChild(lbl);
-    if (idx === 0) { document.getElementById('prevImgReal').style.display='none'; document.getElementById('prevImg').style.fontSize='56px'; }
-  }
-
-  function updatePreview() {
-    const nama  = document.getElementById('prodNama').value;
-    const harga = document.getElementById('prodHarga').value;
-    document.getElementById('prevNama').textContent  = nama  || 'Nama produk...';
-    document.getElementById('prevHarga').textContent = harga ? 'Rp ' + Number(harga).toLocaleString('id') : 'Rp —';
-    document.getElementById('namaCount').textContent = nama.length;
-  }
-
-  function hitungDesc(el) {
-    if (el.value.length > 300) el.value = el.value.slice(0,300);
-    document.getElementById('descCount').textContent = el.value.length;
-  }
-
-  function showErr(id, show) {
-    document.getElementById(id).classList.toggle('show', show);
-  }
-
-  function submitProduk() {
-    const nama   = document.getElementById('prodNama').value.trim();
-    const harga  = document.getElementById('prodHarga').value;
-    const lokasi = document.getElementById('prodLokasi').value.trim();
-    let ok = true;
-    if (!nama)   { showErr('errNama',true);   ok=false; } else showErr('errNama',false);
-    if (!katerpilih) { showErr('errKat',true); ok=false; } else showErr('errKat',false);
-    if (!harga)  { showErr('errHarga',true);  ok=false; } else showErr('errHarga',false);
-    if (!lokasi) { showErr('errLokasi',true); ok=false; } else showErr('errLokasi',false);
-    if (!ok) { toast('⚠️ Lengkapi dulu field yang wajib ya!'); return; }
-    document.getElementById('modalSukses').classList.add('show');
-  }
-
-  function simpanDraft() {
-    toast('📋 Produk disimpan sebagai draft!');
-  }
-
-  function tambahLagi() {
-    document.getElementById('modalSukses').classList.remove('show');
-    document.getElementById('prodNama').value = '';
-    document.getElementById('prodHarga').value = '';
-    document.getElementById('prodDesc').value = '';
-    document.getElementById('prodLokasi').value = '';
-    updatePreview();
-    document.getElementById('prevImgReal').style.display = 'none';
-    document.getElementById('prevImg').style.fontSize = '56px';
-    toast('✅ Form direset, siap tambah produk baru!');
-  }
-
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2800);
-  }
-</script>
+<script src="js/auth.js"></script>
+<script src="js/product-form.js"></script>
+<script src="js/add-product.js"></script>
 </body>
 </html>
